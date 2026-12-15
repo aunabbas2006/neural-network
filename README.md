@@ -1,8 +1,12 @@
 # Neural Network Playground
 
+![Java](https://img.shields.io/badge/Java-11%2B-orange) ![React](https://img.shields.io/badge/React-18-61dafb) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6) ![Vite](https://img.shields.io/badge/Vite-5-646cff) ![No ML libraries](https://img.shields.io/badge/ML%20libraries-none-lightgrey)
+
 An interactive playground for building and training small neural networks in the browser and watching them learn in real time.
 
 The neural network is written from scratch in **plain Java**, with no ML libraries. A **React + TypeScript** frontend draws the network, its decision boundary and its training metrics, all in one screen.
+
+**Contents:** [Features](#features) · [How it works](#how-it-works) · [Training maths](#training-maths) · [Project structure](#project-structure) · [Getting started](#getting-started) · [Keyboard shortcuts](#keyboard-shortcuts) · [Troubleshooting](#troubleshooting)
 
 ## Features
 
@@ -40,6 +44,39 @@ React UI (Vite, :5173)  ──HTTP/JSON──▶  Java backend (:8080)
   - `configure`, `build-network`, `regenerate-data`, `custom-data`;
   - `train`, `state`, `boundary`, `predict`;
   - `weight`, `bias`, `params`.
+
+## Training maths
+
+For each neuron *j*, the forward pass computes a weighted sum and applies an activation:
+
+```
+z_j = b_j + Σ_i w_ij · a_i
+a_j = f(z_j)
+```
+
+Training minimises the squared error over a mini-batch of size *B*:
+
+```
+L = (1/B) · Σ ½ (ŷ − y)²
+```
+
+Backpropagation applies the chain rule from the output layer back to the inputs:
+
+```
+∂L/∂z_j  = f'(z_j) · Σ_k w_jk · ∂L/∂z_k
+∂L/∂w_ij = a_i · ∂L/∂z_j
+```
+
+After each mini-batch, every weight takes an SGD step that includes its regularisation term:
+
+```
+w ← w − η · ( ∂L/∂w + λ · R'(w) )
+```
+
+Here *η* is the learning rate and *λ* is the regularisation rate. The regularisation derivative *R'(w)* is:
+
+- **L1:** `sign(w)`. It pushes small weights to exactly zero, which prunes their links.
+- **L2:** `w`. It shrinks all weights smoothly.
 
 ## Project structure
 
@@ -103,6 +140,21 @@ The status dot in the top-right corner of the page turns green when the frontend
 | 1 – 4 | Switch Metrics / Tuning / Runs / Checkpoints tab |
 | ? | Toggle shortcut help |
 | Esc | Close dialogs |
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| The status dot is red / nothing trains | Make sure the backend is running, and that `VITE_BACKEND_URL` matches its port. |
+| `permission denied: ./run.sh` | Run `chmod +x backend/*.sh`. |
+| `javac: command not found` | Install a JDK (not just a JRE) and add it to your `PATH`. |
+| Port already in use | Start the backend with `--port=NNNN` and the frontend with `npx vite --port NNNN`. |
+
+## Contributing
+
+1. Create a branch, e.g. `git switch -c feature/my-change`.
+2. Commit your changes and push the branch.
+3. Open a pull request against `main`.
 
 ## Credits
 
